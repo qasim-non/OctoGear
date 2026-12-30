@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Admin\AdminAccountController;
 use App\Http\Controllers\Api\Admin\AdminAiSystemPromptController;
+use App\Http\Controllers\Api\Admin\AdminAiEvaluationController;
 use App\Http\Controllers\Api\Admin\AdminDashboardController;
 use App\Http\Controllers\Api\Admin\AdminOrderController;
 use App\Http\Controllers\Api\Admin\AdminPaymentController;
@@ -145,6 +146,8 @@ Route::middleware(['locale'])->group(function () {
         Route::post('/ai/assistants', [AdminAiSystemPromptController::class, 'storeAssistant'])->middleware('admin.permission:dashboard.view');
         Route::post('/ai/assistants/{assistant}/prompts', [AdminAiSystemPromptController::class, 'storePrompt'])->middleware('admin.permission:dashboard.view');
         Route::put('/ai/system-prompts/{systemPrompt}/activate', [AdminAiSystemPromptController::class, 'activate'])->middleware('admin.permission:dashboard.view');
+        Route::post('/ai/evaluations', [AdminAiEvaluationController::class, 'store'])->middleware(['admin.permission:dashboard.view', 'throttle:aiAssistant']);
+        Route::get('/ai/evaluations/{evaluation}', [AdminAiEvaluationController::class, 'show'])->middleware('admin.permission:dashboard.view');
 
         Route::get('/ai/capabilities', [GeminiChatController::class, 'capabilities'])->middleware('admin.permission:dashboard.view');
         Route::post('/ai/chat', GeminiChatController::class)->middleware(['admin.permission:dashboard.view', 'throttle:aiAssistant']);
