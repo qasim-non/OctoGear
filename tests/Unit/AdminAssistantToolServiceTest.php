@@ -8,6 +8,7 @@ use App\Enums\PaymentStatus;
 use App\Models\Admin;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\User;
 use App\Services\AdminAssistantToolService;
 use App\Services\AdminOrderService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -80,9 +81,9 @@ class AdminAssistantToolServiceTest extends TestCase
     public function test_today_sales_include_only_payments_currently_marked_paid_today(): void
     {
         $admin = $this->admin(AdminRole::Manager);
-        $paidOrder = Order::factory()->create();
-        $refundedOrder = Order::factory()->create();
-        $oldPaidOrder = Order::factory()->create();
+        $paidOrder = Order::factory()->create(['customer_id' => User::factory()]);
+        $refundedOrder = Order::factory()->create(['customer_id' => User::factory()]);
+        $oldPaidOrder = Order::factory()->create(['customer_id' => User::factory()]);
 
         $paid = Payment::factory()->paid()->create([
             'order_id' => $paidOrder->id,
