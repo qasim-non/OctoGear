@@ -68,7 +68,7 @@ final class AdminAiEvaluationController extends Controller
                 'is_active' => $prompt->is_active,
             ],
             'evaluation' => $evaluation,
-        ], 201);
+        ], null, 201);
     }
 
     public function show(int $evaluation): JsonResponse
