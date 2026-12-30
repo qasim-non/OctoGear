@@ -17,7 +17,7 @@ final class AiEvaluationService
     public function evaluate(Admin $admin, AiSystemPrompt $prompt)
     {
         $cases = json_decode(
-            file_get_contents(base_path('tests/Fixtures/ai-evaluation-cases.json')),
+            file_get_contents(base_path('resources/ai/ai-evaluation-cases.json')),
             true,
             512,
             JSON_THROW_ON_ERROR,
