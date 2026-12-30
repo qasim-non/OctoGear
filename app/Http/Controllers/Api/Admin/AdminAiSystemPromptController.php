@@ -76,7 +76,7 @@ final class AdminAiSystemPromptController extends Controller
             ]);
         });
 
-        return $this->success($prompt, 201);
+        return $this->created($prompt);
     }
 
     public function activate(AiSystemPrompt $systemPrompt, ActiveSystemPromptProvider $provider): JsonResponse
