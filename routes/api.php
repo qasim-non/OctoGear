@@ -140,7 +140,8 @@ Route::middleware(['locale'])->group(function () {
         Route::post('/orders/{order}/cancel', [AdminOrderController::class, 'cancel'])->middleware('admin.permission:orders.manage');
         Route::post('/orders/{order}/refund', [AdminOrderController::class, 'refund'])->middleware('admin.permission:payments.manage');
 
-        Route::post('/ai/chat', GeminiChatController::class);
+        Route::get('/ai/capabilities', [GeminiChatController::class, 'capabilities'])->middleware('admin.permission:dashboard.view');
+        Route::post('/ai/chat', GeminiChatController::class)->middleware(['admin.permission:dashboard.view', 'throttle:aiAssistant']);
     });
 
     // Marketplace browsing — shared between customers and providers (read-only).
