@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Services\\AI;
+namespace App\Services\AI;
 
-use App\\Models\\AiAssistant;
-use App\\Models\\AiSystemPrompt;
-use Illuminate\\Support\\Facades\\DB;
+use App\Models\AiAssistant;
+use App\Models\AiSystemPrompt;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 final class ActiveSystemPromptProvider
@@ -26,14 +26,19 @@ final class ActiveSystemPromptProvider
     public function activate(AiSystemPrompt $prompt): void
     {
         DB::transaction(function () use ($prompt): void {
-            AiAssistant::query()->whereKey($prompt->ai_assistant_id)->lockForUpdate()->firstOrFail();
+            AiAssistant::query()
+                ->whereKey($prompt->ai_assistant_id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
             AiSystemPrompt::query()
                 ->where('ai_assistant_id', $prompt->ai_assistant_id)
                 ->where('is_active', true)
                 ->update(['is_active' => false]);
 
-            $prompt->newQuery()->whereKey($prompt->getKey())->update(['is_active' => true]);
+            AiSystemPrompt::query()
+                ->whereKey($prompt->getKey())
+                ->update(['is_active' => true]);
         });
     }
 }
