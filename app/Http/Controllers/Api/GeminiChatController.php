@@ -159,7 +159,7 @@ PROMPT;
             }
         }, 200, [
             'Content-Type' => 'text/event-stream; charset=utf-8',
-            'Cache-Control' => 'no-cache, no-transform',
+            'Cache-Control' => 'no-store, private, no-transform',
             'X-Accel-Buffering' => 'no',
             'Connection' => 'keep-alive',
         ]);
@@ -172,7 +172,7 @@ PROMPT;
 
         return $this->success([
             'tools' => $tools->capabilitiesFor($admin),
-        ]);
+        ])->header('Cache-Control', 'no-store, private');
     }
 
     private function emitEvent(string $event, array|string $data): void
