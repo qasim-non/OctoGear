@@ -16,6 +16,8 @@ final class AdminAiEvaluationController extends Controller
 {
     public function store(Request $request, AiEvaluationService $evaluationService): JsonResponse
     {
+        set_time_limit(180);
+
         $validated = $request->validate([
             'assistant_id' => ['required', 'integer', 'exists:ai_assistants,id'],
             'system_prompt_id' => ['nullable', 'integer', 'exists:ai_system_prompts,id', 'required_without:system_prompt'],
