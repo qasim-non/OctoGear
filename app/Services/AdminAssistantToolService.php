@@ -8,8 +8,6 @@ use App\Models\Admin;
 use App\Models\Order;
 use App\Models\Payment;
 use Gemini\Data\FunctionDeclaration;
-use Gemini\Data\Schema;
-use Gemini\Enums\DataType;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Validator;
