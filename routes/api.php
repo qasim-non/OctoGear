@@ -140,6 +140,11 @@ Route::middleware(['locale'])->group(function () {
         Route::post('/orders/{order}/cancel', [AdminOrderController::class, 'cancel'])->middleware('admin.permission:orders.manage');
         Route::post('/orders/{order}/refund', [AdminOrderController::class, 'refund'])->middleware('admin.permission:payments.manage');
 
+        Route::get('/ai/assistants', [AdminAiSystemPromptController::class, 'index'])->middleware('admin.permission:dashboard.view');
+        Route::post('/ai/assistants', [AdminAiSystemPromptController::class, 'storeAssistant'])->middleware('admin.permission:dashboard.view');
+        Route::post('/ai/assistants/{assistant}/prompts', [AdminAiSystemPromptController::class, 'storePrompt'])->middleware('admin.permission:dashboard.view');
+        Route::put('/ai/system-prompts/{systemPrompt}/activate', [AdminAiSystemPromptController::class, 'activate'])->middleware('admin.permission:dashboard.view');
+
         Route::get('/ai/capabilities', [GeminiChatController::class, 'capabilities'])->middleware('admin.permission:dashboard.view');
         Route::post('/ai/chat', GeminiChatController::class)->middleware(['admin.permission:dashboard.view', 'throttle:aiAssistant']);
     });
