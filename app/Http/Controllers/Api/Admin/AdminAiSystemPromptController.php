@@ -53,7 +53,7 @@ final class AdminAiSystemPromptController extends Controller
             return $assistant->load('prompts');
         });
 
-        return $this->success($assistant, 201);
+        return $this->created($assistant);
     }
 
     public function storePrompt(Request $request, AiAssistant $assistant): JsonResponse
