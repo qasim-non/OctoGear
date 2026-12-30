@@ -88,6 +88,11 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perMinute(30)->by($actor->getMorphClass().':'.$actor->getKey());
         });
+        RateLimiter::for('aiAssistant', function (Request $request) {
+            $admin = $request->user();
+
+            return Limit::perMinute(12)->by('admin-ai:'.($admin?->getKey() ?? $request->ip()));
+        });
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(30)->by($request->ip());
         });
