@@ -17,7 +17,7 @@ final class AdminAiSystemPromptController extends Controller
     public function index(): JsonResponse
     {
         $assistants = AiAssistant::query()
-            ->with(['prompts' => fn ($query) => $query->orderByDesc('version')->with('evaluations')])
+            ->with(['prompts' => fn ($query) => $query->orderByDesc('version')->with('latestEvaluation')])
             ->orderBy('name')
             ->get();
 
