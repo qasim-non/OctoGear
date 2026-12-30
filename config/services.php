@@ -14,6 +14,10 @@ return [
     |
     */
 
+    'gemini' => [
+    'model' => env('GEMINI_MODEL', 'gemini-3.8-flash'),
+        ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

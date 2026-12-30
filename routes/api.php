@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\Customer\CustomerCarController;
 use App\Http\Controllers\Api\Customer\CustomerCarPictureController;
 use App\Http\Controllers\Api\Customer\CustomerOrderController;
 use App\Http\Controllers\Api\Customer\ProfileController as CustomerProfileController;
+use App\Http\Controllers\Api\GeminiChatController;
 use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\OrderOfferController;
 use App\Http\Controllers\Api\Provider\ProviderDashboardController;
@@ -138,6 +139,8 @@ Route::middleware(['locale'])->group(function () {
         Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->middleware('admin.permission:orders.view');
         Route::post('/orders/{order}/cancel', [AdminOrderController::class, 'cancel'])->middleware('admin.permission:orders.manage');
         Route::post('/orders/{order}/refund', [AdminOrderController::class, 'refund'])->middleware('admin.permission:payments.manage');
+
+        Route::post('/ai/chat', GeminiChatController::class);
     });
 
     // Marketplace browsing — shared between customers and providers (read-only).
