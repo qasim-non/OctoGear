@@ -6,121 +6,39 @@ use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Services\AdminAssistantToolService;
 use App\Services\AI\ActiveSystemPromptProvider;
-use Gemini\Data\Content;
-use Gemini\Data\FunctionResponse;
-use Gemini\Data\Part;
-use Gemini\Data\Tool;
-use Gemini\Enums\Role;
-use Gemini\Laravel\Facades\Gemini;
+use App\Services\AI\GeminiConversationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Throwable;
 
-class GeminiChatController extends Controller
+final class GeminiChatController extends Controller
 {
-    public function __invoke(Request $request, AdminAssistantToolService $tools, ActiveSystemPromptProvider $promptProvider)
-    {
+    public function __invoke(
+        Request $request,
+        ActiveSystemPromptProvider $promptProvider,
+        GeminiConversationService $conversation,
+    ) {
         $validated = $request->validate([
             'message' => ['required', 'string', 'max:4000'],
         ]);
 
         /** @var Admin $admin */
         $admin = $request->user();
-
         $systemPrompt = $promptProvider->get('employee-assistant')->content;
 
-        return response()->stream(function () use ($validated, $admin, $tools, $systemPrompt): void {
+        return response()->stream(function () use ($validated, $admin, $conversation, $systemPrompt): void {
             try {
-                $model = Gemini::generativeModel(
-                    model: config('services.gemini.model'),
-                )
-                    ->withSystemInstruction(Content::parse($systemPrompt))
-                    ->withGenerationConfig(
-                        new \Gemini\Data\GenerationConfig(
-                            maxOutputTokens: 4000,
-                            temperature: 0.7,
-                        ),
-                    );
+                $conversation->respond(
+                    $admin,
+                    $validated['message'],
+                    $systemPrompt,
+                    fn (string $delta) => $this->emitEvent('message', ['delta' => $delta]),
+                    fn (string $name, string $status) => $this->emitEvent('tool', [
+                        'name' => $name,
+                        'status' => $status,
+                    ]),
+                );
 
-                $declarations = $tools->declarationsFor($admin);
-
-                if ($declarations !== []) {
-                    $model = $model->withTool(new Tool(functionDeclarations: $declarations));
-                }
-
-                $chat = $model->startChat();
-                $nextMessage = $validated['message'];
-
-                // Bound tool rounds so a model cannot create an unbounded tool loop.
-                for ($round = 0; $round < 3; $round++) {
-                    $functionParts = [];
-
-                    foreach ($chat->streamSendMessage($nextMessage) as $chunk) {
-                        if (connection_aborted()) {
-                            return;
-                        }
-
-                        foreach ($chunk->parts() as $part) {
-                            if ($part->functionCall !== null) {
-                                $call = $part->functionCall;
-                                $key = $call->id ?: hash('sha256', $call->name.json_encode($call->args));
-                                $functionParts[$key] = $part;
-                                continue;
-                            }
-
-                            if ($part->text !== null && $part->text !== '') {
-                                $this->emitEvent('message', ['delta' => $part->text]);
-                            }
-                        }
-                    }
-
-                    if ($functionParts === []) {
-                        $this->emitEvent('done', '[DONE]');
-                        return;
-                    }
-
-                    $functionResponses = [];
-
-                    foreach ($functionParts as $part) {
-                        $functionCall = $part->functionCall;
-
-                        $this->emitEvent('tool', [
-                            'name' => $functionCall->name,
-                            'status' => 'running',
-                        ]);
-
-                        $result = $tools->execute(
-                            $admin,
-                            $functionCall->name,
-                            is_array($functionCall->args) ? $functionCall->args : [],
-                        );
-
-                        $this->emitEvent('tool', [
-                            'name' => $functionCall->name,
-                            'status' => 'completed',
-                        ]);
-
-                        // The SDK already preserves the original model function-call Part,
-                        // including its thoughtSignature, in the chat history. Keep the signature
-                        // on that original Part; do not move it to the function response.
-                        $functionResponses[] = new Part(
-                            functionResponse: new FunctionResponse(
-                                name: $functionCall->name,
-                                response: $result,
-                                id: $functionCall->id,
-                            ),
-                        );
-                    }
-
-                    $nextMessage = new Content(
-                        parts: $functionResponses,
-                        role: Role::USER,
-                    );
-                }
-
-                $this->emitEvent('message', [
-                    'delta' => 'I could not complete this request within the allowed tool steps. Please try a more specific question.',
-                ]);
                 $this->emitEvent('done', '[DONE]');
             } catch (Throwable $exception) {
                 logger()->error('Gemini assistant request failed', [
