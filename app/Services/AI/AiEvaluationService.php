@@ -6,6 +6,10 @@ use App\Models\Admin;
 use App\Models\AiSystemPrompt;
 use App\Services\AdminAssistantToolService;
 use Gemini\Data\Content;
+use Gemini\Data\GenerationConfig;
+use Gemini\Data\Schema;
+use Gemini\Enums\DataType;
+use Gemini\Enums\ResponseMimeType;
 use Gemini\Laravel\Facades\Gemini;
 use RuntimeException;
 
