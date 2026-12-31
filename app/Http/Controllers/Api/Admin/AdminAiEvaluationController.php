@@ -1,19 +1,34 @@
 <?php
 
-namespace App\Http\Controllers\Api\Admin;
+namespace App\\Http\\Controllers\\Api\\Admin;
 
-use App\Http\Controllers\Controller;
-use App\Models\Admin;
-use App\Models\AiAssistant;
-use App\Models\AiSystemPrompt;
-use App\Services\AI\AiEvaluationService;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\Admin;
+use App\\Models\\AiAssistant;
+use App\\Models\\AiPromptEvaluation;
+use App\\Models\\AiSystemPrompt;
+use App\\Services\\AI\\AiEvaluationService;
+use Illuminate\\Http\\JsonResponse;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Validation\\ValidationException;
 
 final class AdminAiEvaluationController extends Controller
 {
+    public function index(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $evaluations = AiPromptEvaluation::query()
+            ->with(['prompt.assistant'])
+            ->latest('id')
+            ->paginate($validated['per_page'] ?? 25);
+
+        return $this->paginated($evaluations);
+    }
+
     public function store(Request $request, AiEvaluationService $evaluationService): JsonResponse
     {
         set_time_limit(180);
@@ -75,7 +90,7 @@ final class AdminAiEvaluationController extends Controller
 
     public function show(int $evaluation): JsonResponse
     {
-        $record = \App\Models\AiPromptEvaluation::query()
+        $record = AiPromptEvaluation::query()
             ->with('prompt.assistant')
             ->findOrFail($evaluation);
 
