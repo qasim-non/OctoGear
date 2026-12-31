@@ -146,6 +146,7 @@ Route::middleware(['locale'])->group(function () {
         Route::post('/ai/assistants', [AdminAiSystemPromptController::class, 'storeAssistant'])->middleware('admin.permission:ai.prompts.manage');
         Route::post('/ai/assistants/{assistant}/prompts', [AdminAiSystemPromptController::class, 'storePrompt'])->middleware('admin.permission:ai.prompts.manage');
         Route::put('/ai/system-prompts/{systemPrompt}/activate', [AdminAiSystemPromptController::class, 'activate'])->middleware('admin.permission:ai.prompts.manage');
+        Route::get('/ai/evaluations', [AdminAiEvaluationController::class, 'index'])->middleware('admin.permission:ai.prompts.manage');
         Route::post('/ai/evaluations', [AdminAiEvaluationController::class, 'store'])->middleware(['admin.permission:ai.prompts.manage', 'throttle:aiAssistant']);
         Route::get('/ai/evaluations/{evaluation}', [AdminAiEvaluationController::class, 'show'])->middleware('admin.permission:ai.prompts.manage');
 
