@@ -1,17 +1,17 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api\\Admin;
+namespace App\Http\Controllers\Api\Admin;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Admin;
-use App\\Models\\AiAssistant;
-use App\\Models\\AiPromptEvaluation;
-use App\\Models\\AiSystemPrompt;
-use App\\Services\\AI\\AiEvaluationService;
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Validation\\ValidationException;
+use App\Http\Controllers\Controller;
+use App\Models\Admin;
+use App\Models\AiAssistant;
+use App\Models\AiPromptEvaluation;
+use App\Models\AiSystemPrompt;
+use App\Services\AI\AiEvaluationService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 final class AdminAiEvaluationController extends Controller
 {
